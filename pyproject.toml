@@ -20,6 +20,7 @@ classifiers = [
 
 dependencies = [
     "requests>=2.31",
+    "pymupdf>=1.24",  # PDF support
 ]
 
 [project.optional-dependencies]
@@ -80,8 +81,8 @@ max-args = 8
 max-statements = 50
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["ARG", "PLR2004", "ERA001"]
-"scripts/**" = ["PLR2004", "PLR0912", "PLR0915", "SIM102", "PLC0415"]  # Script complexity
+"tests/**" = ["ARG", "PLR2004", "ERA001", "PLC0415", "SIM117"]  # Tests use inline imports for isolation
+"scripts/**" = ["PLR2004", "PLR0912", "PLR0915", "SIM102", "PLC0415", "SIM105", "W293"]  # Script complexity
 "scripts/llm_judge.py" = ["E501"]  # Long lines in LLM prompts are acceptable
 
 [tool.pytest.ini_options]
