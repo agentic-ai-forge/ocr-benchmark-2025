@@ -5,6 +5,7 @@ OCR Benchmark Tool - Calculate CER/WER/BoW for OCR results against ground truth.
 Usage:
     python scripts/run_benchmark.py --dataset sroie
     python scripts/run_benchmark.py --dataset funsd --tokenize
+    python scripts/run_benchmark.py --dataset sroie --output custom_results.json
     python scripts/run_benchmark.py --help
 
 Metrics:
@@ -23,6 +24,7 @@ from pathlib import Path
 # Add src to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
+from ocr_benchmark_2025.config import settings
 from ocr_benchmark_2025.metrics import (
     calculate_bow_error,
     calculate_cer,
@@ -30,9 +32,6 @@ from ocr_benchmark_2025.metrics import (
     normalize_text,
     tokenize_text,
 )
-
-# Base directory (repository root)
-BASE = Path(__file__).parent.parent
 
 
 def load_text(path: Path) -> str:
@@ -46,8 +45,9 @@ def find_results(results_dir: Path, document_name: str, dataset: str | None = No
 
     tool_names = {
         "ocrspace": "OCR.space",
-        "imagesorcery": "ImageSorcery (EasyOCR)",
+        "easyocr": "EasyOCR",
         "paddleocr": "PaddleOCR",
+        "google_cloud": "Google Cloud Vision",
     }
 
     for subdir, display_name in tool_names.items():
@@ -68,12 +68,12 @@ def run_dataset_benchmark(
     """Run benchmark on a standard dataset (FUNSD or SROIE)."""
     datasets = {
         "funsd": {
-            "samples_dir": BASE / "datasets/funsd/samples",
+            "samples_dir": settings.DATA_DIR / "funsd/samples",
             "gt_pattern": "*_gt.txt",
             "name": "FUNSD Forms",
         },
         "sroie": {
-            "samples_dir": BASE / "datasets/sroie/samples",
+            "samples_dir": settings.DATA_DIR / "sroie/samples",
             "gt_pattern": "*_gt.txt",
             "name": "SROIE Receipts",
         },
@@ -165,7 +165,7 @@ def main():
         "--results",
         "-r",
         type=Path,
-        default=BASE / "results",
+        default=settings.RESULTS_DIR,
         help="Path to results directory",
     )
     parser.add_argument(
@@ -188,10 +188,23 @@ def main():
         action="store_true",
         help="Normalize to word tokens before comparison (recommended)",
     )
+    parser.add_argument(
+        "--output",
+        "-o",
+        type=Path,
+        default=settings.RESULTS_DIR / "benchmark_results.json",
+        help="Path to save benchmark results (JSON)",
+    )
 
     args = parser.parse_args()
 
     summary = run_dataset_benchmark(args.dataset, args.results, tokenize=args.tokenize)
+
+    # Save results to file
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with args.output.open("w", encoding="utf-8") as f:
+        json.dump(summary, f, indent=2)
+    print(f"Results saved to {args.output}")
 
     if args.format == "json":
         print(json.dumps(summary, indent=2))

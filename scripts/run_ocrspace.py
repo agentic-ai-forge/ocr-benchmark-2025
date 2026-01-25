@@ -12,7 +12,6 @@ Get your API key at: https://ocr.space/ocrapi
 """
 
 import argparse
-import os
 import sys
 import time
 from pathlib import Path
@@ -22,9 +21,8 @@ import requests
 # Add src to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
+from ocr_benchmark_2025.config import settings
 from ocr_benchmark_2025.datasets import DATASETS
-
-BASE = Path(__file__).parent.parent
 
 
 def ocr_file(file_path: Path, api_key: str) -> str:
@@ -51,8 +49,8 @@ def ocr_file(file_path: Path, api_key: str) -> str:
 
 def run_ocr(dataset: str, samples: list[str], api_key: str):
     """Run OCR.space on specified samples."""
-    samples_dir = BASE / f"datasets/{dataset}/samples"
-    results_dir = BASE / f"results/ocrspace/{dataset}"
+    samples_dir = settings.DATA_DIR / f"{dataset}/samples"
+    results_dir = settings.RESULTS_DIR / f"ocrspace/{dataset}"
     results_dir.mkdir(parents=True, exist_ok=True)
 
     # Get existing results
@@ -101,9 +99,9 @@ def main():
     )
     args = parser.parse_args()
 
-    api_key = os.environ.get("OCR_SPACE_API_KEY")
+    api_key = settings.OCR_SPACE_API_KEY
     if not api_key:
-        print("Error: Set OCR_SPACE_API_KEY environment variable")
+        print("Error: Set OCR_SPACE_API_KEY environment variable (or in .env)")
         print("Get your API key at: https://ocr.space/ocrapi")
         sys.exit(1)
 
