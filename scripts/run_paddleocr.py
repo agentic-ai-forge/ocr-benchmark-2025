@@ -59,11 +59,13 @@ def get_gpu_memory_usage() -> str:
         return "nvidia-smi not available"
 
 
-def is_transient_failure(text: str, min_length: int = 50) -> bool:
+def is_transient_failure(text: str, min_length: int = 4) -> bool:
     """Detect transient OCR failures (very short output for full documents).
 
     Transient failures produce output like "n a o t o e e e..." instead of
     actual document text. These are fixed by simply re-running OCR.
+
+    Note: Reduced threshold to 4 to support cropped text datasets.
     """
     return len(text) < min_length
 
@@ -82,6 +84,8 @@ def run_ocr_with_retry(
         max_retries: Number of retries on transient failure
         interactive: If True, prompt to kill GPU processes on failure
     """
+    import paddle  # Import needed for empty_cache
+
     for attempt in range(max_retries + 1):
         try:
             result = ocr.predict(image_path)
@@ -109,6 +113,13 @@ def run_ocr_with_retry(
                     )
                     print(f"    GPU memory usage:\n{get_gpu_memory_usage()}")
 
+                    # Try to clear GPU cache to recover from bad state
+                    try:
+                        paddle.device.cuda.empty_cache()
+                        print("    Cleared GPU cache.")
+                    except Exception:
+                        pass
+
                     if interactive:
                         response = input("    Kill GPU processes? [y/N]: ").strip().lower()
                         if response == "y":
@@ -124,6 +135,10 @@ def run_ocr_with_retry(
             print(f"    Error: {e}")
             if attempt < max_retries:
                 print(f"    Retrying... (attempt {attempt + 1}/{max_retries + 1})")
+                try:
+                    paddle.device.cuda.empty_cache()
+                except Exception:
+                    pass
                 time.sleep(1)
             else:
                 raise
@@ -178,7 +193,15 @@ def run_ocr_on_file(
         Extracted text as string
     """
     print("Loading PaddleOCR models (this takes 30-60 seconds on first run)...")
+    import paddle
     from paddleocr import PaddleOCR
+
+    if paddle.device.is_compiled_with_cuda():
+        # Even if get_available_device returns [], set_device("gpu") might work
+        try:
+            paddle.device.set_device("gpu")
+        except Exception:
+            pass
 
     ocr = PaddleOCR(lang=lang)
     print("Models loaded!")
@@ -230,7 +253,14 @@ def run_ocr_on_file(
 def run_ocr_on_dataset(dataset: str, samples: list[str], interactive: bool = False):
     """Run PaddleOCR on benchmark dataset samples."""
     print("Loading PaddleOCR models (this takes 30-60 seconds)...")
+    import paddle
     from paddleocr import PaddleOCR
+
+    if paddle.device.is_compiled_with_cuda():
+        try:
+            paddle.device.set_device("gpu")
+        except Exception:
+            pass
 
     ocr = PaddleOCR(lang="en")
     print("Models loaded!")

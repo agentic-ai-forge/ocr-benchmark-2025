@@ -3,11 +3,12 @@
 Run EasyOCR on benchmark samples.
 
 Usage:
-    python scripts/run_easyocr.py sroie
-    python scripts/run_easyocr.py funsd
-    python scripts/run_easyocr.py sroie 000 001 002  # Specific samples
+    python scripts/run_easyocr.py --dataset sroie
+    python scripts/run_easyocr.py --dataset funsd
+    python scripts/run_easyocr.py --dataset sroie sroie_000 sroie_001  # Specific samples
 """
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -20,15 +21,14 @@ except ImportError:
 # Add src to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
+from ocr_benchmark_2025.config import settings
 from ocr_benchmark_2025.datasets import DATASETS
-
-BASE = Path(__file__).parent.parent
 
 
 def run_ocr(dataset: str, samples: list[str]):
     """Run EasyOCR on specified samples."""
-    samples_dir = BASE / f"datasets/{dataset}/samples"
-    results_dir = BASE / f"results/imagesorcery/{dataset}"
+    samples_dir = settings.DATA_DIR / f"{dataset}/samples"
+    results_dir = settings.RESULTS_DIR / f"easyocr/{dataset}"
     results_dir.mkdir(parents=True, exist_ok=True)
 
     print("Loading EasyOCR model (this takes 30-60 seconds)...")
@@ -61,10 +61,13 @@ def run_ocr(dataset: str, samples: list[str]):
 
 
 if __name__ == "__main__":
-    import argparse
-
     parser = argparse.ArgumentParser(description="Run EasyOCR on benchmark samples")
-    parser.add_argument("dataset", choices=list(DATASETS.keys()), help="Dataset to process")
+    parser.add_argument(
+        "--dataset",
+        choices=list(DATASETS.keys()),
+        required=True,
+        help="Dataset to process",
+    )
     parser.add_argument("samples", nargs="*", help="Specific sample IDs (optional)")
     args = parser.parse_args()
 

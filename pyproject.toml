@@ -3,7 +3,7 @@ name = "ocr-benchmark-2025"
 version = "0.1.0"
 description = "OCR benchmark toolkit comparing PaddleOCR, EasyOCR, and OCR.space on SROIE and FUNSD datasets"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.13"
 license = {text = "MIT"}
 authors = [
     {name = "Björn Büdenbender", email = "agentic.ai.forge@gmail.com"}
@@ -21,12 +21,22 @@ classifiers = [
 dependencies = [
     "requests>=2.31",
     "pymupdf>=1.24",  # PDF support
+    "pydantic-settings>=2.0",
+    "numpy<2.0.0",    # Pin for compatibility with easyocr/torchvision
 ]
 
 [project.optional-dependencies]
 paddleocr = [
     "paddleocr>=3.0",
-    "paddlepaddle>=3.0",
+    "paddlepaddle-gpu==3.2.0; sys_platform == 'linux' or sys_platform == 'win32'",  # GPU Version (Pinned for 3.3.0 PIR stability)
+]
+google-cloud = [
+    "google-cloud-vision>=3.4",
+]
+datasets = [
+    "pandas>=2.0",
+    "pyarrow>=14.0",
+    "datasets>=2.15",  # Hugging Face datasets library
 ]
 easyocr = [
     "easyocr>=1.7",
@@ -46,6 +56,17 @@ all = [
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.uv]
+index-url = "https://pypi.org/simple"
+
+[[tool.uv.index]]
+name = "paddlepaddle"
+url = "https://www.paddlepaddle.org.cn/packages/stable/cu126/"
+explicit = true
+
+[tool.uv.sources]
+paddlepaddle-gpu = { index = "paddlepaddle" }
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/ocr_benchmark_2025"]

@@ -46,12 +46,11 @@ coverage.xml
 Thumbs.db
 
 # Dataset files (download separately - see README)
-datasets/sroie_full/
-datasets/funsd_full/
-datasets/*/samples/*.jpg
-datasets/*/samples/*.png
-datasets/*/samples/*.jpeg
+datasets/*
 *.zip
 
 # Results (generated)
 results/
+.env
+scripts/download.py
+datasets/funsd/samples/82092117_gt.txt
