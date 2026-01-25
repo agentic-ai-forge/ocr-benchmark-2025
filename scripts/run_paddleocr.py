@@ -67,6 +67,8 @@ def is_transient_failure(text: str, min_length: int = 4) -> bool:
 
     Note: Reduced threshold to 4 to support cropped text datasets.
     """
+    if not text.strip():
+        return True
     return len(text) < min_length
 
 

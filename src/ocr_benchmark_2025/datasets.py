@@ -4,7 +4,6 @@ Dataset configurations for OCR benchmarks.
 Centralizes sample IDs to avoid duplication across scripts.
 """
 
-from ocr_benchmark_2025.config import settings
 
 # 25 samples per dataset
 DATASETS = {

@@ -41,8 +41,8 @@ class TestTransientFailureDetection:
         from run_paddleocr import is_transient_failure
 
         assert is_transient_failure("") is True
-        assert is_transient_failure("n a o t") is True
-        assert is_transient_failure("x" * 49) is True
+        assert is_transient_failure("n a o t") is False  # Updated: 7 chars > min_length 4
+        assert is_transient_failure("x" * 3) is True
 
     def test_normal_output_not_failure(self):
         """Normal length output is not a failure."""
@@ -222,7 +222,13 @@ class TestRunOcrOnFile:
         mock_ocr_instance.predict.return_value = [{"rec_texts": ["test"]}]
         mock_ocr_class = MagicMock(return_value=mock_ocr_instance)
 
-        with patch.dict("sys.modules", {"paddleocr": MagicMock(PaddleOCR=mock_ocr_class)}):
+        with patch.dict(
+            "sys.modules",
+            {
+                "paddleocr": MagicMock(PaddleOCR=mock_ocr_class),
+                "paddle": MagicMock(),
+            },
+        ):
             with patch("run_paddleocr.pdf_to_images") as mock_pdf:
                 mock_pdf.return_value = []
 
@@ -238,7 +244,13 @@ class TestRunOcrOnFile:
         mock_ocr_instance.predict.return_value = [{"rec_texts": ["test"]}]
         mock_ocr_class = MagicMock(return_value=mock_ocr_instance)
 
-        with patch.dict("sys.modules", {"paddleocr": MagicMock(PaddleOCR=mock_ocr_class)}):
+        with patch.dict(
+            "sys.modules",
+            {
+                "paddleocr": MagicMock(PaddleOCR=mock_ocr_class),
+                "paddle": MagicMock(),
+            },
+        ):
             with patch("run_paddleocr.pdf_to_images") as mock_pdf:
                 with patch("run_paddleocr.run_ocr_with_retry", return_value=["test"]):
                     # Need to create a temp file since we check suffix
@@ -259,7 +271,13 @@ class TestRunOcrOnFile:
         mock_ocr_instance.predict.return_value = [{"rec_texts": ["line1", "line2"]}]
         mock_ocr_class = MagicMock(return_value=mock_ocr_instance)
 
-        with patch.dict("sys.modules", {"paddleocr": MagicMock(PaddleOCR=mock_ocr_class)}):
+        with patch.dict(
+            "sys.modules",
+            {
+                "paddleocr": MagicMock(PaddleOCR=mock_ocr_class),
+                "paddle": MagicMock(),
+            },
+        ):
             with patch("run_paddleocr.run_ocr_with_retry", return_value=["line1", "line2"]):
                 with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as img_f:
                     img_path = Path(img_f.name)
